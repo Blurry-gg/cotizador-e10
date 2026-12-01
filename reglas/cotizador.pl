@@ -24,6 +24,26 @@ rechazo(embarque(_, Peso, _, Tipo, _, _, _), excede_peso_maximo) :-
     peso_maximo(Max),
     Peso > Max.
 
-% calcular(+Embarque, -Cotizacion): en ceros hasta la etapa 2, para que las pruebas de
-% cotizar fallen por el valor y no porque falte el predicado.
-calcular(_, cotizacion(0, 0, 0, 0, 0, 0, 0)).
+% calcular(+Embarque, -Cotizacion)
+% cotizacion(FleteBruto, Descuento, Flete, CuotaPuente, Recargo, AjusteMinimo, Total)
+% El orden de las metas es el orden en que se calcula: cada is necesita sus variables ya ligadas.
+% Recargo y ajuste al minimo en 0 hasta la etapa 3.
+calcular(embarque(_, Peso, Dist, _, Puente, _, _),
+         cotizacion(Bruto, Desc, Flete, Cuota, 0, 0, Total)) :-
+    tarifa_km(Tarifa),
+    Bruto is Dist * Tarifa,
+    monto_descuento(Peso, Bruto, Desc),
+    Flete is Bruto - Desc,
+    cuota_puente(Puente, Cuota),
+    Total is Flete + Cuota.
+
+% Un porcentaje, redondeado al centavo, las mitades hacia arriba.
+pct(Monto, P, R) :- R is (Monto * P + 50) // 100.
+
+% El criterio decide si el peso exacto del umbral lleva descuento: una clausula por criterio.
+aplica_descuento(Peso) :- descuento(Umbral, _, a_partir_de), Peso >= Umbral.
+aplica_descuento(Peso) :- descuento(Umbral, _, mas_de), Peso > Umbral.
+
+% El corte evita una segunda respuesta con descuento 0 cuando el descuento si aplico.
+monto_descuento(Peso, Bruto, D) :- aplica_descuento(Peso), !, descuento(_, P, _), pct(Bruto, P, D).
+monto_descuento(_, _, 0).
