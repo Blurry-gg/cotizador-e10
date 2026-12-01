@@ -27,15 +27,18 @@ rechazo(embarque(_, Peso, _, Tipo, _, _, _), excede_peso_maximo) :-
 % calcular(+Embarque, -Cotizacion)
 % cotizacion(FleteBruto, Descuento, Flete, CuotaPuente, Recargo, AjusteMinimo, Total)
 % El orden de las metas es el orden en que se calcula: cada is necesita sus variables ya ligadas.
-% Recargo y ajuste al minimo en 0 hasta la etapa 3.
-calcular(embarque(_, Peso, Dist, _, Puente, _, _),
-         cotizacion(Bruto, Desc, Flete, Cuota, 0, 0, Total)) :-
+calcular(embarque(_, Peso, Dist, Tipo, Puente, _, _),
+         cotizacion(Bruto, Desc, Flete, Cuota, Recargo, Ajuste, Total)) :-
     tarifa_km(Tarifa),
     Bruto is Dist * Tarifa,
     monto_descuento(Peso, Bruto, Desc),
     Flete is Bruto - Desc,
     cuota_puente(Puente, Cuota),
-    Total is Flete + Cuota.
+    monto_recargo(Tipo, Flete, Cuota, Recargo),
+    SinMinimo is Flete + Cuota + Recargo,
+    minimo(Min),
+    Total is max(SinMinimo, Min),
+    Ajuste is Total - SinMinimo.
 
 % Un porcentaje, redondeado al centavo, las mitades hacia arriba.
 pct(Monto, P, R) :- R is (Monto * P + 50) // 100.
@@ -47,3 +50,50 @@ aplica_descuento(Peso) :- descuento(Umbral, _, mas_de), Peso > Umbral.
 % El corte evita una segunda respuesta con descuento 0 cuando el descuento si aplico.
 monto_descuento(Peso, Bruto, D) :- aplica_descuento(Peso), !, descuento(_, P, _), pct(Bruto, P, D).
 monto_descuento(_, _, 0).
+
+% El recargo es un porcentaje de la base mas la cuota fija del tipo.
+monto_recargo(Tipo, Flete, Cuota, Recargo) :-
+    recargo(Tipo, P, Fija),
+    base_recargo(Modo),
+    base(Modo, Flete, Cuota, Base),
+    pct(Base, P, R0),
+    Recargo is R0 + Fija.
+
+% Sobre que monto se cobra el porcentaje: una clausula por base.
+base(flete, Flete, _, Flete).
+base(subtotal, Flete, Cuota, Base) :- Base is Flete + Cuota.
+
+% resumen(+Embarques, -resumen(Cotizados, Rechazados, Total, PorPuente))
+% maplist cotiza cada embarque (el Enum.map); los recorridos son recursivos a mano.
+resumen(Embarques, resumen(N, Rechazados, Total, PorPuente)) :-
+    maplist(cotizar, Embarques, Resultados),
+    cotizados(Resultados, N),
+    rechazados(Resultados, Rechazados),
+    total(Resultados, Total),
+    % Los puentes salen de la variante: siempre estan todos, aunque alguno sume 0.
+    findall(P-S, (cuota_puente(P, _), suma_puente(Embarques, Resultados, P, S)), PorPuente).
+
+% cotizados(+Resultados, -N): cuantos se cotizaron. Caso base: la lista vacia tiene 0.
+cotizados([], 0).
+cotizados([ok(_, _) | R], N) :- cotizados(R, N0), N is N0 + 1.
+cotizados([error(_, _) | R], N) :- cotizados(R, N).
+
+% rechazados(+Resultados, -Lista): Id-Motivo en el orden en que llegaron.
+% Se construye en la cabeza, asi que no hay nada que invertir.
+rechazados([], []).
+rechazados([error(Id, M) | R], [Id-M | L]) :- rechazados(R, L).
+rechazados([ok(_, _) | R], L) :- rechazados(R, L).
+
+% total(+Resultados, -Total): suma el total de cada cotizacion. Caso base: 0.
+total([], 0).
+total([ok(_, cotizacion(_, _, _, _, _, _, T)) | R], Total) :- total(R, T0), Total is T0 + T.
+total([error(_, _) | R], Total) :- total(R, Total).
+
+% suma_puente(+Embarques, +Resultados, +Puente, -Suma): recorre las dos listas a la vez
+% y suma los totales cotizados de los embarques que cruzan por Puente.
+suma_puente([], [], _, 0).
+suma_puente([embarque(_, _, _, _, P, _, _) | Es], [ok(_, cotizacion(_, _, _, _, _, _, T)) | Rs], P, S) :-
+    !,
+    suma_puente(Es, Rs, P, S0),
+    S is S0 + T.
+suma_puente([_ | Es], [_ | Rs], P, S) :- suma_puente(Es, Rs, P, S).
