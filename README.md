@@ -12,13 +12,15 @@
 > Aquí cada embarque se forma en el carril E10: se revisa, se cotiza al centavo y, si trae sus papeles,
 > cruza. Si no, se regresa con su motivo escrito.
 
-Proyecto del segundo parcial de **Programación Multiparadigma** (ITNL): el mismo cotizador escrito dos
-veces, en dos paradigmas, y los dos tienen que dar **los mismos centavos**.
+Proyecto de **Programación Multiparadigma** (ITNL): el mismo cotizador escrito en varios paradigmas,
+y todos tienen que dar **los mismos centavos**.
 
 | | Dónde | Paradigma | Estado |
 |---|---|---|---|
 | ⚙️ **El motor** | [`motor/`](motor/) | Funcional · Elixir | ✅ Completo · etiqueta `hito-1` |
-| 🧩 **El modelo** | [`src/modelo.ts`](src/modelo.ts) | Tipos · TypeScript | 🚧 En construcción |
+| 🧩 **El modelo** | [`src/modelo.ts`](src/modelo.ts) | Tipos · TypeScript | ✅ Completo · etiqueta `parcial-2` |
+| 📜 **Las reglas** | [`reglas/cotizador.pl`](reglas/cotizador.pl) | Lógico · Prolog | ✅ Completo · etiqueta `reglas` |
+| 🗄️ **Las consultas** | [`reglas/resumen.sql`](reglas/resumen.sql) | Declarativo · SQL | ✅ Completo · etiqueta `reglas` |
 
 ---
 
@@ -58,9 +60,10 @@ Ningún número de esta tabla está escrito en el código: todo llega como `regl
 cotizador-e10/
 ├── motor/            ⚙️  el motor en Elixir: validar, calcular y resumir un lote
 ├── src/modelo.ts     🧩  el modelo en TypeScript: los estados del embarque como tipos
+├── reglas/           📜  las reglas en Prolog (cotizador.pl + variante.pl) y las consultas SQL
 ├── tests/            🧪  pruebas de aceptación del docente (no se editan)
 ├── talleres/         📝  entregas individuales, una carpeta por fecha
-└── .github/          🤖  CI: el motor y el modelo se verifican en cada push
+└── .github/          🤖  CI: el motor, el modelo y las reglas se verifican en cada push
 ```
 
 ## ▶️ Cómo correrlo
@@ -74,6 +77,14 @@ npm run verificar
 cd motor
 mix test
 mix format --check-formatted
+cd ..
+
+# Las reglas (Prolog): las 16 pruebas de aceptación, lo mismo que corre CI
+cd reglas
+swipl -g run_tests -t halt aceptacion.plt
+
+# Las consultas (SQL): necesitan cotizaciones.db y esperado.txt (ver abajo)
+sqlite3 -batch -noheader -separator '|' cotizaciones.db < resumen.sql | diff - esperado.txt
 ```
 
 | Comando | Qué hace |
@@ -81,7 +92,17 @@ mix format --check-formatted
 | `npm run verificar` | Tipos, análisis estático y pruebas. Es lo mismo que corre CI |
 | `npm test` | Solo pruebas |
 | `npm run lint` | Solo análisis estático |
-| `cd motor && mix test` | Las 16 pruebas de aceptación del motor |
+| `cd motor && mix test` | Las 16 pruebas de aceptación del motor y la prueba de la carrera |
+| `cd reglas && swipl -g run_tests -t halt aceptacion.plt` | Las 16 pruebas de aceptación de las reglas en Prolog |
+| `cd reglas && sqlite3 -batch -noheader -separator '\|' cotizaciones.db < resumen.sql` | Las tres consultas SQL; su salida debe ser idéntica a `esperado.txt` |
+
+**¿De dónde sale `cotizaciones.db`?** No vive en este repositorio: es la base del taller 7. Copia
+`cotizaciones.db` y `esperado.txt` de la carpeta
+[`12-sql-declarativo/`](https://github.com/tecnm-nlaredo-multiparadigma/programacion-multiparadigma-2026/tree/main/12-sql-declarativo)
+del repositorio del curso a `reglas/`. Con eso, el comando de la última línea del bloque de arriba no
+imprime nada si las tres consultas son correctas (en Windows usa `diff --strip-trailing-cr`, porque
+Git puede dejar `esperado.txt` con fines de línea CRLF). Ninguno de los dos archivos se sube: están en
+`.gitignore`. Se necesitan SWI-Prolog y SQLite 3 instalados.
 
 ## 🚦 Reglas del carril
 
@@ -105,7 +126,9 @@ mix format --check-formatted
 | Etiqueta | Qué marca | |
 |---|---|---|
 | `hito-1` | El motor completo: 16 de 16 pruebas | ✅ |
-| `parcial-2` | Motor + modelo: la entrega final | 🚧 |
+| `parcial-2` | Motor + modelo: la entrega del segundo parcial | ✅ |
+| `reglas` | Reglas en Prolog (16 de 16) y las tres consultas SQL | ✅ |
+| `final` | Lote concurrente, prueba de la carrera y ensayos | 🚧 |
 
 ---
 
