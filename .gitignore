@@ -3,3 +3,7 @@ dist/
 coverage/
 .DS_Store
 *.log
+
+# Base y salida esperada del taller 7: se copian del repositorio del curso
+reglas/cotizaciones.db
+reglas/esperado.txt
