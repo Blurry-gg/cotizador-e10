@@ -26,12 +26,23 @@ defmodule Cotizador do
   Los rechazados van en el orden en que llegaron y `por_puente` trae siempre todos los puentes.
   """
   def resumen(embarques, reglas) do
+    embarques
+    |> Enum.map(&{&1, cotizar(&1, reglas)})
+    |> resumir(reglas)
+  end
+
+  @doc """
+  Arma el resumen a partir de pares `{embarque, resultado_de_cotizar}`, en orden de llegada.
+
+  Es la parte que no depende de quién cotizó: la usa `resumen/2`, que cotiza uno tras otro,
+  y `Cotizador.Lote.resumen/2`, que cotiza cada embarque en su propio proceso.
+  """
+  def resumir(pares, reglas) do
     # Los puentes salen de las reglas, todos en 0, para que siempre estén aunque nadie los cruce.
     por_puente = Map.new(reglas.cuota_puente, fn {puente, _cuota} -> {puente, 0} end)
     inicial = %{cotizados: 0, rechazados: [], cotizaciones: [], por_puente: por_puente}
 
-    embarques
-    |> Enum.map(&{&1, cotizar(&1, reglas)})
+    pares
     |> Enum.reduce(inicial, &acumular/2)
     |> cerrar()
   end
