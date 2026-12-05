@@ -14,6 +14,7 @@ recargo(general, 0, 0).
 recargo(refrigerada, 18, 0).
 recargo(peligrosa, 30, 50000).
 recargo(sobredimensionada, 35, 150000).
+recargo(perecedera, 12, 30000).
 
 % base_recargo(flete | subtotal)
 base_recargo(subtotal).
