@@ -8,7 +8,7 @@ const REGLAS: Reglas = {
   tarifaKm: 3150,
   cuotaPuente: { comercio_mundial: 38000, colombia: 37500 },
   descuento: { umbralKg: 10000, pct: 5, criterio: 'mas_de' },
-  recargo: { general: { pct: 0, fija: 0 }, refrigerada: { pct: 18, fija: 0 }, peligrosa: { pct: 30, fija: 50000 }, sobredimensionada: { pct: 35, fija: 150000 } },
+  recargo: { general: { pct: 0, fija: 0 }, refrigerada: { pct: 18, fija: 0 }, peligrosa: { pct: 30, fija: 50000 }, sobredimensionada: { pct: 35, fija: 150000 }, perecedera: { pct: 12, fija: 30000 } },
   baseRecargo: 'subtotal',
   minimo: 270000,
   pesoMaximoKg: 30000,

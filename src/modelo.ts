@@ -9,7 +9,8 @@ export type Carga =
   | { readonly tipo: 'general' }
   | { readonly tipo: 'refrigerada' }
   | { readonly tipo: 'peligrosa'; readonly numeroUn: string }
-  | { readonly tipo: 'sobredimensionada'; readonly permiso: string };
+  | { readonly tipo: 'sobredimensionada'; readonly permiso: string }
+  | { readonly tipo: 'perecedera' };
 
 // Lo que tiene todo embarque, sin importar la carga.
 export interface DatosEmbarque {
@@ -93,6 +94,7 @@ const POLITICAS: Readonly<Record<Carga['tipo'], Politica>> = {
   peligrosa: { respetaPesoMaximo: true },
   // Viaja con permiso especial: puede pasar del peso máximo.
   sobredimensionada: { respetaPesoMaximo: false },
+  perecedera: { respetaPesoMaximo: true },
 };
 
 // Un porcentaje, redondeado al centavo, las mitades hacia arriba. Es el div(monto * p + 50, 100)
