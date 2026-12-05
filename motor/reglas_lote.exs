@@ -6,7 +6,8 @@
       general: %{pct: 0, fija: 0},
       refrigerada: %{pct: 18, fija: 0},
       peligrosa: %{pct: 30, fija: 50000},
-      sobredimensionada: %{pct: 35, fija: 150_000}
+      sobredimensionada: %{pct: 35, fija: 150_000},
+      perecedera: %{pct: 12, fija: 30000}
     },
     base_recargo: :subtotal,
     minimo: 270_000,

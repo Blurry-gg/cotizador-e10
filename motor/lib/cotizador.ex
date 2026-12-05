@@ -6,7 +6,7 @@ defmodule Cotizador do
   Ningún número de la variante vive aquí; todo sale de `reglas`.
   """
 
-  @tipos [:general, :refrigerada, :peligrosa, :sobredimensionada]
+  @tipos [:general, :refrigerada, :peligrosa, :sobredimensionada, :perecedera]
 
   @doc """
   Cotiza un embarque con las reglas dadas.
